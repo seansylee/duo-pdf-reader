@@ -27,6 +27,8 @@
     "plugins": [
       "expo-router",
       "./plugins/withFmtCxx17",
+      "./plugins/withMinPodDeploymentTarget",
+      "./plugins/withSceneLifecycle",
       [
         "expo-splash-screen",
         {
