@@ -28,6 +28,7 @@
     "expo-status-bar": "~2.2.3",
     "expo-symbols": "~0.4.5",
     "expo-system-ui": "~5.0.11",
+    "jpeg-js": "^0.4.4",
     "query-string": "^8.2.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",

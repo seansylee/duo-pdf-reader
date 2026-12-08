@@ -22,6 +22,8 @@ const MAPPING = {
   plus: 'add',
   trash: 'delete',
   'book.fill': 'menu-book',
+  'arrow.up.left.and.arrow.down.right': 'fullscreen',
+  'arrow.down.right.and.arrow.up.left': 'fullscreen-exit',
 } as IconMapping;
 
 /**

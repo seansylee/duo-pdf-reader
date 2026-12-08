@@ -78,6 +78,22 @@ export async function ensurePageImage(
   return { uri: cachePath, width: result.width, height: result.height };
 }
 
+/** Pre-generates pages `from`..`to` (inclusive), clamped to the book's bounds. */
+export function prefetchRange(
+  bookId: string,
+  fileUri: string,
+  from: number,
+  to: number,
+  pageCount: number,
+  onReady: (page: number, image: PageImage) => void
+): void {
+  for (let target = Math.max(from, 0); target <= Math.min(to, pageCount - 1); target++) {
+    ensurePageImage(bookId, fileUri, target)
+      .then((image) => onReady(target, image))
+      .catch((error) => console.warn(`Failed to render page ${target}`, error));
+  }
+}
+
 /** Pre-generates the given page and its immediate neighbors, clamped to the book's bounds. */
 export function prefetchAround(
   bookId: string,
@@ -86,10 +102,5 @@ export function prefetchAround(
   pageCount: number,
   onReady: (page: number, image: PageImage) => void
 ): void {
-  const targets = [page - 1, page, page + 1].filter((p) => p >= 0 && p < pageCount);
-  for (const target of targets) {
-    ensurePageImage(bookId, fileUri, target)
-      .then((image) => onReady(target, image))
-      .catch((error) => console.warn(`Failed to render page ${target}`, error));
-  }
+  prefetchRange(bookId, fileUri, page - 1, page + 1, pageCount, onReady);
 }

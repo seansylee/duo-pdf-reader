@@ -1,6 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 
+/** Blank border to trim from every page, as fractions (0–1) of the page's width/height. */
+export type PageCrop = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+
 export type Book = {
   id: string;
   title: string;
@@ -8,6 +16,8 @@ export type Book = {
   pageCount: number;
   lastReadPage: number;
   dateAdded: number;
+  /** Detected on first open; undefined until then. */
+  crop?: PageCrop;
 };
 
 const STORAGE_KEY = 'duo-reader/library';
@@ -41,6 +51,11 @@ export async function updateProgress(id: string, lastReadPage: number): Promise<
   const books = await readAll();
   const next = books.map((b) => (b.id === id ? { ...b, lastReadPage } : b));
   await writeAll(next);
+}
+
+export async function updateCrop(id: string, crop: PageCrop): Promise<void> {
+  const books = await readAll();
+  await writeAll(books.map((b) => (b.id === id ? { ...b, crop } : b)));
 }
 
 export async function removeBook(id: string): Promise<void> {

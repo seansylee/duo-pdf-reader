@@ -9,15 +9,27 @@ import { BookReader } from '@/components/BookReader';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import type { Book } from '@/lib/library';
 import { getBook } from '@/lib/library';
+import { getFillPages, setFillPages } from '@/lib/readerSettings';
 
 export default function ReaderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [book, setBook] = useState<Book | null | undefined>(undefined);
+  const [fill, setFill] = useState(false);
 
   useEffect(() => {
     getBook(id).then((result) => setBook(result ?? null));
   }, [id]);
+
+  useEffect(() => {
+    getFillPages().then(setFill);
+  }, []);
+
+  const toggleFill = () => {
+    const next = !fill;
+    setFill(next);
+    setFillPages(next).catch((error) => console.warn('Failed to save fill setting', error));
+  };
 
   if (book === undefined) {
     return <ThemedView style={styles.fill} />;
@@ -33,10 +45,21 @@ export default function ReaderScreen() {
 
   return (
     <ThemedView style={styles.fill}>
-      <BookReader book={book} />
+      <BookReader book={book} fill={fill} />
       <SafeAreaView style={styles.backButtonArea} pointerEvents="box-none">
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <IconSymbol name="chevron.left" size={22} color="#fff" />
+        </Pressable>
+        <Pressable
+          style={styles.backButton}
+          onPress={toggleFill}
+          accessibilityLabel={fill ? 'Fit whole pages' : 'Fill the screen'}
+        >
+          <IconSymbol
+            name={fill ? 'arrow.down.right.and.arrow.up.left' : 'arrow.up.left.and.arrow.down.right'}
+            size={20}
+            color="#fff"
+          />
         </Pressable>
       </SafeAreaView>
     </ThemedView>
@@ -51,10 +74,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Holds the back button and the fit/fill toggle side by side.
   backButtonArea: {
     position: 'absolute',
     top: 0,
     left: 0,
+    flexDirection: 'row',
   },
   backButton: {
     margin: 12,
